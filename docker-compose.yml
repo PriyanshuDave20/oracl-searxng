@@ -1,0 +1,8 @@
+services:
+  searxng:
+    build: .
+    ports:
+      - "8888:8080"
+    environment:
+      - SEARXNG_SECRET=${SEARXNG_SECRET}
+    restart: unless-stopped

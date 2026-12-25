@@ -1,0 +1,38 @@
+# Local environment files (never commit real secrets)
+.env
+.env.local
+.env.*.local
+.env.production
+.env.secret
+*.env
+
+# SearXNG runtime data and caches (generated locally, not for Git)
+var/
+.cache/
+searxng-ng/
+*.db
+*.sqlite
+*.sqlite3
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Logs
+*.log
+logs/
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Docker compose overrides (local-only)
+docker-compose.override.yml

@@ -1,0 +1,28 @@
+# SearXNG production settings for the Oracl project.
+#
+# This file is copied into the official searxng/searxng image at
+# /etc/searxng/settings.yml. The image's entrypoint substitutes ${VAR}
+# references at startup, so secrets must be supplied through environment
+# variables (see .env.example and README.md) and never hard-coded here.
+
+general:
+  # Public-facing name of this SearXNG instance.
+  instance_name: "Oracl Search"
+
+server:
+  # Secret key used for CSRF tokens, session signing, and other
+  # cryptographic operations. MUST be a strong, random value provided
+  # through the SEARXNG_SECRET environment variable (never committed).
+  secret_key: "${SEARXNG_SECRET}"
+
+  # Accept connections from Render's internal proxy (and from localhost
+  # during local Docker testing). Render routes traffic to this port.
+  bind_address: "0.0.0.0"
+  port: 8080
+
+# Enable both HTML and JSON search responses so Oracl's Growth Agent can
+# call GET /search?q=QUERY&format=json and browsers can use the HTML UI.
+search:
+  formats:
+    - html
+    - json
