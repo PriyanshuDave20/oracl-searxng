@@ -18,8 +18,9 @@ application or its Growth Agent — this service is separate.
 
 | File | Purpose |
 |------|---------|
-| `Dockerfile` | Builds on `searxng/searxng:latest`, copies `settings.yml`, exposes port 8080 |
-| `settings.yml` | SearXNG configuration (instance name, secret from env, bind 0.0.0.0:8080, html+json formats) |
+| `Dockerfile` | Builds on `searxng/searxng:latest`, copies `settings.yml` and `limiter.toml`, exposes port 8080 |
+| `settings.yml` | Partial SearXNG config merged with defaults (`use_default_settings: true`): instance name, secret from env, bind 0.0.0.0:8080, html+json formats, DOI resolvers |
+| `limiter.toml` | Botdetection trusted-proxy configuration for Render's reverse proxy (limiter itself remains disabled; no Valkey required) |
 | `.env.example` | Required environment variables (placeholders, no real secrets) |
 | `.gitignore` | Excludes secrets, env files, caches, and generated data |
 | `docker-compose.yml` | Optional local testing stack |
@@ -126,7 +127,7 @@ Run these exact commands from inside `oracl-searxng`:
 git init
 
 # 2. Stage the deployment files (secrets and caches are excluded by .gitignore)
-git add Dockerfile settings.yml .env.example .gitignore README.md docker-compose.yml
+git add Dockerfile settings.yml limiter.toml .env.example .gitignore README.md docker-compose.yml
 
 # 3. Commit
 git commit -m "Add Render-ready SearXNG deployment for Oracl Search
@@ -168,10 +169,13 @@ In the Render dashboard, add these environment variables to the web service:
 
 | Variable | Value | Notes |
 |----------|-------|-------|
-| `SEARXNG_SECRET` | A 64-hex-character random string | **Required.** Generate with `openssl rand -hex 32`. Never hard-code. |
-| `SEARXNG_INSTANCE_NAME` | `Oracl Search` | Display name |
-| `SEARXNG_PORT` | `8080` | Container port |
-| `SEARXNG_BIND_ADDRESS` | `0.0.0.0` | Accept traffic from Render's proxy |
+| `SEARXNG_SECRET` | A 64-hex-character random string | **Required.** Generate with `openssl rand -hex 32`. Overrides the placeholder `server.secret_key` in `settings.yml`. Never hard-code. |
+| `SEARXNG_PORT` | `8080` | Optional; container port (also set for the Render service Port setting) |
+| `SEARXNG_BIND_ADDRESS` | `0.0.0.0` | Optional; already set in `settings.yml` |
+| `SEARXNG_BASE_URL` | `https://oracl-searxng.onrender.com` | Optional; public HTTPS URL for correct outbound links |
+
+> `SEARXNG_INSTANCE_NAME` is **not** read by SearXNG. The display name is set in
+> `settings.yml` (`general.instance_name`).
 
 > The `SEARXNG_SECRET` value must match the one you generated locally if you want
 > consistency, but Render only needs its own strong value.
@@ -221,6 +225,10 @@ which resolves to `https://oracl-searxng.onrender.com/search?q=QUERY&format=json
   surface — but the HTML UI is handy for manual testing.
 - SearXNG's CSRF protection remains enabled (driven by `SEARXNG_SECRET`). Do not
   disable it.
+- `limiter.toml` trusts loopback, Render's private network ranges, and Cloudflare's
+  published edge ranges (Render fronts inbound traffic with Cloudflare) so
+  `X-Forwarded-For` is parsed only from trusted proxies. The rate limiter itself
+  remains disabled because it requires a Valkey database.
 
 ## Sources
 

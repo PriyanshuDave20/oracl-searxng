@@ -9,6 +9,9 @@ FROM searxng/searxng:latest
 # Production settings (secrets are injected via env vars at runtime).
 COPY settings.yml /etc/searxng/settings.yml
 
+# Botdetection/trusted-proxy configuration for Render's reverse proxy.
+COPY limiter.toml /etc/searxng/limiter.toml
+
 # SearXNG listens on port 8080 inside the container.
 EXPOSE 8080
 

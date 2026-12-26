@@ -1,19 +1,23 @@
 # SearXNG production settings for the Oracl project.
 #
 # This file is copied into the official searxng/searxng image at
-# /etc/searxng/settings.yml. The image's entrypoint substitutes ${VAR}
-# references at startup, so secrets must be supplied through environment
+# /etc/searxng/settings.yml. Secrets are supplied through environment
 # variables (see .env.example and README.md) and never hard-coded here.
+
+# Merge this partial configuration with SearXNG's built-in defaults.
+# Without this, SearXNG replaces the entire default configuration with this
+# file, so required defaults such as `default_doi_resolver` are missing.
+use_default_settings: true
 
 general:
   # Public-facing name of this SearXNG instance.
   instance_name: "Oracl Search"
 
 server:
-  # Secret key used for CSRF tokens, session signing, and other
-  # cryptographic operations. MUST be a strong, random value provided
-  # through the SEARXNG_SECRET environment variable (never committed).
-  secret_key: "${SEARXNG_SECRET}"
+  # Official placeholder. The runtime SEARXNG_SECRET environment variable
+  # overrides this value (and SearXNG refuses to start with this placeholder
+  # if SEARXNG_SECRET is not set).
+  secret_key: "ultrasecretkey"
 
   # Accept connections from Render's internal proxy (and from localhost
   # during local Docker testing). Render routes traffic to this port.
@@ -26,3 +30,11 @@ search:
   formats:
     - html
     - json
+
+# DOI resolver settings are top-level keys in SearXNG (not under server or
+# search). These match the official defaults and are merged with the rest of
+# the built-in default resolver list.
+doi_resolvers:
+  oadoi.org: 'https://oadoi.org/'
+  doi.org: 'https://doi.org/'
+default_doi_resolver: 'oadoi.org'
